@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Sephora Scraper API by Piloterr – scrape Sephora data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=sephora-scraper"><img src="images/banner.png" alt="Sephora Scraper API by Piloterr – scrape Sephora data as JSON" width="100%"></a>
 </p>
 
 # Sephora Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Sephora Scraper API** lets you extract public data from Sephora as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Sephora Product API** — Read one European Sephora product by id or product URL.
-- **Sephora Search API** — Search a European Sephora shop by keyword.
+- **Sephora Product API** — Read one European Sephora product by URL or id: brand, price, size, rating, stock and size variants.
+- **Sephora Search API** — Search a European Sephora shop by keyword or search URL: brand, name, price, rating and product link for each card.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Sephora Product API](#sephora-product-api) | `/v2/sephora/product` | 200 | Read one European Sephora product by id or product URL. Set region when you are not on the French shop. |
-| [Sephora Search API](#sephora-search-api) | `/v2/sephora/search` | 200 | Search a European Sephora shop by keyword. Region defaults to France. Page through makeup and skincare cards. The US site is a different page and is not included. |
+| [Sephora Product API](#sephora-product-api) | `/v2/sephora/product` | 200 | Read one European Sephora product by URL or id |
+| [Sephora Search API](#sephora-search-api) | `/v2/sephora/search` | 200 | Search a European Sephora shop by keyword or search URL |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Sephora Product API
 
-Read one European Sephora product by id or product URL. Set region when you are not on the French shop.
+Read one European Sephora product by URL or id: brand, price, size, rating, stock and size variants.
 
 `GET | POST https://api.piloterr.com/v2/sephora/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,9 +55,9 @@ Read one European Sephora product by id or product URL. Set region when you are 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | A Sephora product URL. A product id such as 831955 also works. ``` https://www.sephora.fr/p/midnight-espresso---eau-de-parfum-au-cafe-831955.html ``` |
-| `region` | string | — | Shop when query is only an id. Use fr for France or de for Germany. Leave empty for France. |
-| `return_page_source` | boolean | — | Return the rendered HTML instead of JSON. |
+| `query` | string | ✅ | A Sephora product URL, or a product id. |
+| `region` | string | — | Shop used when query is an id: fr (default), de, es, it, pt, pl, cz, ro, dk, se, tr, hr, gr, ch-de or ch-fr. |
+| `return_page_source` | boolean | — | When true, return the page HTML under result instead of parsed data. |
 
 ### Python example
 
@@ -114,6 +114,12 @@ type SephoraProduct = {
   review_count?: number;
   price_display?: string;
   unit_price_display?: string;
+  description?: string;
+  how_to_use?: string;
+  ingredients?: string;
+  details?: string;
+  fragrance_notes?: string;
+  [key: string]: unknown;
 };
 
 const params = new URLSearchParams({
@@ -189,20 +195,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `sku` | string |  |
-| `url` | string |  |
-| `name` | string |  |
-| `size` | string |  |
-| `badge` | string |  |
-| `brand` | string |  |
-| `price` | integer |  |
-| `images` | string[] |  |
-| `rating` | number |  |
-| `region` | string |  |
-| `currency` | string |  |
-| `in_stock` | boolean |  |
-| `variants[]` | object[] |  |
+| `id` | string | Product id. |
+| `sku` | string | SKU of the selected variant. |
+| `url` | string | Product page URL. |
+| `name` | string | Product name. |
+| `size` | string | Selected size. |
+| `badge` | string | First word of the label on the product image. |
+| `brand` | string | Brand name. |
+| `price` | integer | Price of the selected variant. |
+| `images` | string[] | Image URLs. |
+| `rating` | number | Average rating. |
+| `region` | string | Shop code. |
+| `currency` | string | Currency of the shop. |
+| `in_stock` | boolean | Availability of the selected variant. |
+| `variants[]` | object[] | Sizes with sku, price, URL, stock and the selected flag. |
 | `variants[].sku` | string |  |
 | `variants[].url` | string |  |
 | `variants[].name` | string |  |
@@ -212,12 +218,12 @@ Example response from the API reference, abridged — real values depend on the 
 | `variants[].in_stock` | boolean |  |
 | `variants[].selected` | boolean |  |
 | `variants[].price_display` | string |  |
-| `brand_url` | string |  |
-| `master_id` | string |  |
+| `brand_url` | string | Brand page URL. |
+| `master_id` | string | Parent product id, when it differs from id. |
 
 ## Sephora Search API
 
-Search a European Sephora shop by keyword. Region defaults to France. Page through makeup and skincare cards. The US site is a different page and is not included.
+Search a European Sephora shop by keyword or search URL: brand, name, price, rating and product link for each card.
 
 `GET | POST https://api.piloterr.com/v2/sephora/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -226,7 +232,7 @@ Search a European Sephora shop by keyword. Region defaults to France. Page throu
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | ✅ | A product word, for example mascara. Or paste a full Sephora search URL. |
-| `region` | string | — | Shop code. Use fr for France or de for Germany. Leave empty for France. A full URL picks the shop. |
+| `region` | string | — | Shop code, for example fr, de, es, it or ch-fr. Leave empty for France. A full URL picks the shop. |
 | `page` | number | — | Page number, starting at 1. Use 2 for the next page of products. |
 | `return_page_source` | boolean | — | Return the rendered HTML instead of JSON. |
 
@@ -346,7 +352,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Product cards of the page |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].name` | string |  |
@@ -362,7 +368,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].review_count` | integer |  |
 | `results[].price_display` | string |  |
 | `results[].call_to_action` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | Page number, cards on the page, totals and next page URL |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -396,7 +402,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Sephora plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Sephora plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -412,7 +418,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/sephora/product` **200**, `/v2/sephora/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/sephora/product` **200**, `/v2/sephora/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper) for plans.
 
 ### What data does the Sephora API return?
 
@@ -463,20 +469,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=sephora-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=sephora-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=sephora-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Sephora is a trademark of its respective owner. This repository is not affiliated with or endorsed by Sephora. Examples are released under the MIT license.</sub>
